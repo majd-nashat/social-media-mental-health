@@ -1,0 +1,110 @@
+
+<style>
+.card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 1rem; }
+.metric-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+.metric-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin: 0; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin: 1.5rem 0 0.5rem; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+</style>
+
+<h2 class="sr-only">EDA dashboard for Social Media Impact on Mental Health dataset</h2>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 1rem;">
+  <div class="card"><p class="metric-label">Total records</p><p class="metric-val">1,200</p></div>
+  <div class="card"><p class="metric-label">Features</p><p class="metric-val">13</p></div>
+  <div class="card"><p class="metric-label">Missing values</p><p class="metric-val">0</p></div>
+  <div class="card"><p class="metric-label">Depressed teens</p><p class="metric-val">2.6%</p></div>
+</div>
+
+<p class="section-title">Class imbalance — depression label</p>
+<div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--color-text-secondary);">
+  <span><span class="legend-dot" style="background:#185FA5;"></span>Not depressed (1169)</span>
+  <span><span class="legend-dot" style="background:#A32D2D;"></span>Depressed (31)</span>
+</div>
+<div style="position:relative; width:100%; height:70px;">
+  <canvas id="c1" role="img" aria-label="Horizontal bar showing 97.4% not depressed vs 2.6% depressed">97.4% not depressed, 2.6% depressed</canvas>
+</div>
+
+<p class="section-title">Correlation with depression label</p>
+<div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--color-text-secondary);">
+  <span><span class="legend-dot" style="background:#185FA5;"></span>Positive</span>
+  <span><span class="legend-dot" style="background:#A32D2D;"></span>Negative</span>
+</div>
+<div style="position:relative; width:100%; height:320px;">
+  <canvas id="c2" role="img" aria-label="Bar chart of feature correlations with depression label">sleep_hours: -0.191, daily_social_media_hours: 0.175, stress_level: 0.170, anxiety_level: 0.170</canvas>
+</div>
+
+<p class="section-title">Depressed vs not depressed — key feature means</p>
+<div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 12px; color: var(--color-text-secondary);">
+  <span><span class="legend-dot" style="background:#185FA5;"></span>Not depressed</span>
+  <span><span class="legend-dot" style="background:#A32D2D; border: 1.5px dashed #A32D2D; background: none; width:10px; height:10px;"></span>Depressed</span>
+</div>
+<div style="position:relative; width:100%; height:260px;">
+  <canvas id="c3" role="img" aria-label="Grouped bar chart comparing key feature means between depressed and non-depressed teens">Social media hours, sleep hours, stress level, anxiety level compared</canvas>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const textCol = isDark ? '#c2c0b6' : '#3d3d3a';
+const gridCol = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+
+new Chart(document.getElementById('c1'), {
+  type: 'bar',
+  data: {
+    labels: [''],
+    datasets: [
+      { label: 'Not depressed', data: [97.4], backgroundColor: '#185FA5', borderRadius: 4 },
+      { label: 'Depressed',     data: [2.6],  backgroundColor: '#A32D2D', borderRadius: 4 }
+    ]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}%` } } },
+    scales: {
+      x: { stacked: true, max: 100, ticks: { color: textCol, callback: v => v+'%' }, grid: { color: gridCol } },
+      y: { stacked: true, ticks: { display: false }, grid: { display: false } }
+    }
+  }
+});
+
+const corrLabels = ['social media hrs','stress level','anxiety level','age','academic perf','addiction level','screen before sleep','physical activity','sleep hours'];
+const corrVals   = [0.175, 0.170, 0.170, 0.011, 0.001, -0.014, -0.017, -0.018, -0.191];
+const corrColors = corrVals.map(v => v >= 0 ? '#185FA5' : '#A32D2D');
+
+new Chart(document.getElementById('c2'), {
+  type: 'bar',
+  data: {
+    labels: corrLabels,
+    datasets: [{ label: 'Correlation', data: corrVals, backgroundColor: corrColors, borderRadius: 4 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` r = ${ctx.raw.toFixed(3)}` } } },
+    scales: {
+      x: { ticks: { color: textCol, callback: v => v.toFixed(2) }, grid: { color: gridCol } },
+      y: { ticks: { color: textCol }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('c3'), {
+  type: 'bar',
+  data: {
+    labels: ['Social media hrs', 'Sleep hrs', 'Stress level', 'Anxiety level'],
+    datasets: [
+      { label: 'Not depressed', data: [4.48, 6.49, 5.37, 5.56], backgroundColor: '#185FA5', borderRadius: 4 },
+      { label: 'Depressed',     data: [6.72, 4.76, 8.48, 8.61], backgroundColor: '#A32D2D',
+        borderDash: [4,2], borderWidth: 2, borderColor: '#A32D2D', borderRadius: 4 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toFixed(2)}` } } },
+    scales: {
+      x: { ticks: { color: textCol, autoSkip: false }, grid: { display: false } },
+      y: { ticks: { color: textCol }, grid: { color: gridCol } }
+    }
+  }
+});
+</script>
