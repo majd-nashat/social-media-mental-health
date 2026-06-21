@@ -33,23 +33,5 @@ Binary classification project predicting teen depression from social media usage
 3. `stress_level` + `anxiety_level` — high discriminative power
 4. `addiction_level`, `academic_performance` — surprisingly weak predictors
 
-## Project Structure
-```
-├── main.py                         ← Full pipeline (run this)
-├── Social_Media_Impact_on_...csv   ← Dataset
-├── figures/
-│   ├── 01_eda.png
-│   ├── 02_evaluation.png
-│   └── 03_insights.png
-└── models/
-    ├── scaler.pkl
-    ├── Logistic_Regression.pkl
-    ├── Random_Forest.pkl
-    └── XGBoost.pkl
 ```
 
-## How to Run
-```bash
-pip install pandas numpy matplotlib seaborn scikit-learn imbalanced-learn xgboost joblib
-python main.py
-```
